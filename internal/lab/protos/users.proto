@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package users.v1;
+
+// UserService contains deliberate vulnerabilities used by the grpc-hunter lab:
+//   - LookupUser: USER ENUMERATION (distinct status codes for valid/invalid ids)
+//                 + sensitive info leak in error messages (internal hosts, regions)
+//   - CreateUser: secure baseline (admin-only, least privilege enforced)
+service UserService {
+  rpc LookupUser(UserRequest) returns (UserResponse);
+  rpc CreateUser(CreateUserRequest) returns (UserResponse);
+}
+
+message UserRequest {
+  string user_id = 1;
+}
+
+message UserResponse {
+  string user_id = 1;
+  string name = 2;
+  string email = 3;
+  string role = 4;
+}
+
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+}

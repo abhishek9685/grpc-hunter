@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package events.v1;
+
+// EventService contains deliberate vulnerabilities used by the grpc-hunter lab:
+//   - Subscribe: MISSING AUTHENTICATION on a server-streaming endpoint
+//   - Publish:   MISSING AUTHENTICATION + NO RATE LIMITING on a client-streaming endpoint
+service EventService {
+  rpc Subscribe(SubscribeRequest) returns (stream Event);
+  rpc Publish(stream Event) returns (PublishResponse);
+}
+
+message SubscribeRequest {
+  string topic = 1;
+}
+
+message Event {
+  string topic = 1;
+  string payload = 2;
+  int64 timestamp = 3;
+}
+
+message PublishResponse {
+  int32 accepted = 1;
+}

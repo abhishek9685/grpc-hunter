@@ -1,0 +1,17 @@
+# Binaries
+/bin/
+*.exe
+*.test
+
+# Test artifacts
+*.out
+*.log
+*.pid
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

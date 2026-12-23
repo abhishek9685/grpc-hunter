@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package bank.v1;
+
+// BankService contains deliberate vulnerabilities used by the grpc-hunter lab:
+//   - GetBalance:    MISSING AUTHENTICATION (no auth check at all)
+//   - GetAccount:    IDOR / broken object-level authorization (auth checked, ownership not)
+//   - GetAccountSecure: secure baseline (auth + ownership enforced)
+//   - TransferMoney: MISSING AUTHENTICATION on a sensitive money-movement operation
+service BankService {
+  rpc GetBalance(AccountRequest) returns (BalanceResponse);
+  rpc GetAccount(AccountRequest) returns (AccountResponse);
+  rpc GetAccountSecure(AccountRequest) returns (AccountResponse);
+  rpc TransferMoney(TransferRequest) returns (TransferResponse);
+}
+
+message AccountRequest {
+  string account_id = 1;
+}
+
+message BalanceResponse {
+  string account_id = 1;
+  int64 balance_cents = 2;
+  string currency = 3;
+}
+
+message AccountResponse {
+  string account_id = 1;
+  string owner_name = 2;
+  string email = 3;
+  string phone = 4;
+  bool active = 5;
+}
+
+message TransferRequest {
+  string from_account = 1;
+  string to_account = 2;
+  int64 amount_cents = 3;
+}
+
+message TransferResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
